@@ -1,0 +1,25 @@
+name: apply-del-1212
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply deletions
+        run: |
+          set -euo pipefail
+          U="https://api.github.com/repos/6vividmk-ui/6vividmk-ui.github.io/contents/del1212/museum/data"
+          for f in meta.json deleted.json deleted-ids.json; do
+            curl -fsSL -H "Accept: application/vnd.github.raw" "$U/$f?ref=del1212" -o "data/$f"
+          done
+          git rm -r -q p/997_10 p/997_112 p/997_113
+          git rm -q .github/workflows/apply-del-1212.yml
+          git config user.name "maybe009200-dot"
+          git config user.email "maybe009200-dot@users.noreply.github.com"
+          git add -A
+          git commit -m "Data: delete 3 post(s) 504617,504619,504735 — 1번 기준 33,438건 반영"
+          git push
