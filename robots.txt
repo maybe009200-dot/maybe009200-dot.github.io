@@ -2,3 +2,12 @@ User-agent: *
 Allow: /
 
 Sitemap: https://maybe009200-dot.github.io/sitemap.xml
+Sitemap: https://maybe009200-dot.github.io/sitemap-guide.xml
+Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-1.xml
+Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-2.xml
+Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-3.xml
+Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-4.xml
+Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-5.xml
+Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-6.xml
+Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-7.xml
+Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-browse.xml
