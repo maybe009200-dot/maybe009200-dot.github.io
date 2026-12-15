@@ -938,6 +938,8 @@ body{background:#fff;color:var(--ink);font-family:"Noto Sans KR",Helvetica,Arial
   .topnote .tn-a svg{width:10px;height:10px}}
 .topnote .tn-dot{background:#0B0B0B}
 .topnote .tn-a{color:var(--kakao)}
+/* 2026-12-15: 폰 폭(430px 이하)에서 띠 문구가 '…'로 잘리지 않게 자간만 줄임 — 테마 자간은 PC에서 그대로 */
+@media(max-width:430px){.topnote .tn-t{letter-spacing:.04em}}
 .hdr{background:#fff;border-bottom:1px solid #0B0B0B;height:var(--hdr);padding:0 6px}
 .hdr .logo{font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:500;letter-spacing:.42em;padding-left:.42em;
   text-transform:uppercase;color:#0B0B0B}
