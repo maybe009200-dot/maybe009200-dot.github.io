@@ -99,14 +99,14 @@ jobs:
           assert not bad, bad[:5]
           PY
           echo "--- 브랜드 모음 키워드 줄 (60장 이상이어야 함)"
-          n=$(grep -rl --include=index.html 'class="kwline"' browse | wc -l)
+          n=$( (grep -rl --include=index.html 'class="kwline"' browse || true) | wc -l)
           echo "kwline $n장"
           test "$n" -ge 60
 
       - name: 점검 (뮤지엄·사블 미러급·레플리카 0건)
         run: |
           set -euo pipefail
-          n=$(grep -rlE --include=index.html '미러급|레플리카' index.html 404.html browse p | wc -l)
+          n=$( (grep -rlE --include=index.html '미러급|레플리카' index.html 404.html browse p || true) | wc -l)
           echo "미러급·레플리카 발견 쪽수 $n"
           test "$n" = "0"
 
