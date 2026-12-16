@@ -11,3 +11,4 @@ Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.githu
 Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-6.xml
 Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-7.xml
 Sitemap: https://raw.githubusercontent.com/maybe009200-dot/maybe009200-dot.github.io/main/sitemap-browse.xml
+Sitemap: https://maybe009200-dot.github.io/sitemap-belluce.xml
