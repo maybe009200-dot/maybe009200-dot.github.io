@@ -27,7 +27,7 @@ jobs:
           set -euo pipefail
           base=$(git rev-parse HEAD^)
           echo "base $base"
-          if [ "$base" != "56fb1f44a47944c4e22d3ebe9ab102e44e4783fb" ]; then echo "base HEAD mismatch"; git log --oneline -3; exit 1; fi
+          if [ "$base" != "56fb1f44a47944c4e22d3ebe9ab102e44e4783fb" ] && [ "$base" != "1ed164f63b60226678d9354c75dae8adac6fd6f7" ]; then echo "base HEAD mismatch"; git log --oneline -3; exit 1; fi
           git config --global user.name "vivid-bot"
           git config --global user.email "vivid-bot@users.noreply.github.com"
           git remote add v1 https://github.com/6vividmk-ui/6vividmk-ui.github.io.git
@@ -55,7 +55,7 @@ jobs:
           import json, os, shutil, subprocess, sys
           man = json.load(open('/tmp/pay/_manifest.json', encoding='utf-8'))
           for rel in man['files']:
-              os.makedirs(os.path.dirname(rel), exist_ok=True)
+              os.makedirs(os.path.dirname(rel) or '.', exist_ok=True)
               shutil.copyfile('/tmp/pay/' + rel, rel)
           out = subprocess.run(['git', 'status', '--porcelain', '-uall'], capture_output=True, text=True).stdout
           got = sorted(ln[3:].split(' -> ')[-1].strip('"') for ln in out.splitlines() if ln.strip())
