@@ -1,0 +1,27 @@
+{
+  "name": "MUSEUM S 뮤지엄 에스 — 셀렉티드 럭셔리 아카이브",
+  "short_name": "MUSEUM S",
+  "description": "샤넬·루이비통·에르메스 등 럭셔리 가방, 의류, 신발, 주얼리 아카이브",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
