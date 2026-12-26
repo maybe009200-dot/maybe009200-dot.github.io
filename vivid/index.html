@@ -52,18 +52,6 @@ button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:0
 .wrap{max-width:1320px;margin:0 auto;padding:0 16px}
 @media(min-width:900px){.wrap{padding:0 32px}}
 
-/* promo bar */
-.promo-bar{background:var(--ink);color:#fff;font-size:12.5px}
-.promo-bar .wrap{display:flex;align-items:center;gap:8px;min-height:38px}
-.promo-bar .tag{background:var(--red);font-weight:800;font-size:11px;padding:2px 7px;border-radius:3px;letter-spacing:.02em;flex:none}
-.promo-bar b{font-weight:700}
-.promo-bar .sp{flex:1}
-.promo-bar a{color:var(--kakao);font-weight:700;white-space:nowrap;padding:8px 2px}
-.promo-bar .x{color:#b9b9c2;width:32px;height:32px;font-size:14px;flex:none}
-.promo-bar.hide{display:none}
-.promo-bar .msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:560px){.promo-bar .long{display:none}.promo-bar{font-size:11.5px}.promo-bar a{font-size:11.5px}}
-
 /* sticky header */
 header{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .hd-row{display:flex;align-items:center;gap:14px;padding-top:10px}
@@ -159,8 +147,6 @@ header{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.97);backdro
 .card .ph .ph-empty{position:absolute;inset:0;display:grid;place-items:center;color:#c6c6cd;font-family:var(--disp);font-weight:900;font-size:26px}
 .card .bdg-new{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:10px;font-weight:900;
   letter-spacing:.08em;padding:3px 7px;border-radius:4px;z-index:2}
-.card .bdg-off{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:4px;z-index:2}
-.card .bdg-new+.bdg-off{top:32px}
 .card .heart{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;z-index:2;
   background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--ink2);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .card .heart svg{width:18px;height:18px}
@@ -227,23 +213,6 @@ footer .qr p{margin-top:8px;font-size:11.5px}
 .to-top.on{display:grid}
 .to-top svg{width:19px;height:19px}
 
-/* holiday popup */
-.promo{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:22px}
-.promo.on{display:flex}
-.promo-dim{position:absolute;inset:0;background:rgba(10,10,14,.62);backdrop-filter:blur(3px)}
-.promo-card{position:relative;width:min(350px,100%);background:#fff;border-radius:22px;padding:34px 26px 20px;text-align:center;
-  box-shadow:0 30px 70px rgba(0,0,0,.35);animation:pop .32s cubic-bezier(.22,.61,.36,1)}
-@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-.promo-x{position:absolute;top:10px;right:10px;width:38px;height:38px;color:var(--muted);font-size:16px}
-.promo-k{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.14em;
-  padding:5px 12px;border-radius:99px}
-.promo-card h2{font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.35;margin:16px 0 8px}
-.promo-card h2 .red{color:var(--red)}
-.promo-card p{font-size:13.5px;color:var(--muted);line-height:1.75;margin:0 0 22px}
-.promo-card .btn{width:100%;padding:15px}
-.promo-ft{display:flex;justify-content:center;gap:22px;margin-top:14px}
-.promo-ft button{font-size:12px;color:var(--muted);padding:8px 2px}
-
 /* detail */
 .detail{position:fixed;inset:0;z-index:150;background:#fff;overflow-y:auto;display:none}
 .detail.on{display:block}
@@ -260,7 +229,6 @@ footer .qr p{margin-top:8px;font-size:11.5px}
 .d-main img{width:100%;height:100%;object-fit:cover}
 .d-count{position:absolute;right:12px;bottom:12px;background:rgba(17,17,20,.72);color:#fff;font-size:12px;
   font-weight:700;padding:5px 11px;border-radius:99px}
-.d-off{position:absolute;left:12px;top:12px;background:var(--red);color:#fff;font-size:12px;font-weight:900;padding:5px 10px;border-radius:6px}
 .d-thumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 2px}
 .d-thumbs::-webkit-scrollbar{display:none}
 .d-thumbs button{flex:none;width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--soft)}
@@ -317,16 +285,6 @@ footer .qr p{margin-top:8px;font-size:11.5px}
 <script src="/contact.js" defer></script>
 </head>
 <body>
-
-<div class="promo-bar" id="promoBar">
-  <div class="wrap">
-    <span class="tag">EVENT</span>
-    <span class="msg"><b>12월 25일까지 가방·신발 10% 할인</b><span class="long"> — 카카오톡 문의 시 적용</span></span>
-    <span class="sp"></span>
-    <a href="http://qr.kakao.com/talk/.0GsQJDoHxz7QwpxVW4RUowJHHE-" target="_blank" rel="noopener noreferrer">카톡 문의 →</a>
-    <button class="x" id="promoBarX" aria-label="이벤트 배너 닫기">✕</button>
-  </div>
-</div>
 
 <header>
   <div class="wrap">
@@ -437,21 +395,6 @@ footer .qr p{margin-top:8px;font-size:11.5px}
 <button class="to-top" id="toTop" type="button" aria-label="맨 위로">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V5"/><path d="M6 11l6-6 6 6"/></svg>
 </button>
-
-<div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promoH">
-  <div class="promo-dim" id="promoDim"></div>
-  <div class="promo-card">
-    <button type="button" class="promo-x" id="promoX" aria-label="닫기">✕</button>
-    <span class="promo-k">HOLIDAY EVENT</span>
-    <h2 id="promoH">12월 25일까지<br><span class="red">가방 · 신발 10% 할인</span></h2>
-    <p>카카오톡 문의 시 전 가방·신발 품목<br>10% 할인 혜택을 드려요.</p>
-    <a class="btn kakao" href="http://qr.kakao.com/talk/.0GsQJDoHxz7QwpxVW4RUowJHHE-" target="_blank" rel="noopener noreferrer">카톡으로 문의하기</a>
-    <div class="promo-ft">
-      <button type="button" id="promoToday">오늘 하루 보지 않기</button>
-      <button type="button" id="promoClose">닫기</button>
-    </div>
-  </div>
-</div>
 
 <section class="detail" id="detail" aria-label="상품 상세"></section>
 
@@ -714,7 +657,6 @@ var viewSeq = 0;         /* 화면 전환 세대 — 늦게 도착한 응답 무
 
 var GROUP_LABEL = {all:"전체 상품"};
 function groupOf(key){ for(var i = 0; i < GROUPS.length; i++) if(GROUPS[i].key === key) return GROUPS[i]; return null; }
-function isOffGroup(g){ return g === "가방" || g === "신발"; }
 
 function heartSVG(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.7-7.5-9.9A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 3.2c0 5.2-7.5 9.9-7.5 9.9z"/></svg>'; }
 
@@ -724,7 +666,6 @@ function cardHTML(p){
   var cover = covOf(p);
   var badges = "";
   if(todayIds[p.i]) badges += '<span class="bdg-new">NEW</span>';
-  if(isOffGroup(p.g || p.c)) badges += '<span class="bdg-off">10% 할인</span>';
   var img = cover
     ? '<img loading="lazy" decoding="async" src="' + esc(thumb(cover)) + '" data-full="' + esc(cover) + '" alt="' + esc(p.b + " " + p.n) + ' 실물 사진" onload="this.classList.add(\'on\')" onerror="imgRetry(this)">'
     : '<span class="ph-empty">V</span>';
@@ -1079,7 +1020,6 @@ function renderDetailNotFound(code){
 function renderDetail(p){
   detailProduct = p; detailIdx = 0;
   var imgs = (p.m && p.m.length) ? p.m : (covOf(p) ? [covOf(p)] : []);
-  var off = isOffGroup(p.g || p.c);
   var desc = String(p.title || "").trim();
   var d = $("detail");
   d.innerHTML =
@@ -1091,7 +1031,6 @@ function renderDetail(p){
     + '</div></div>'
     + '<div class="wrap d-grid"><div>'
     +   '<div class="d-main" id="dMain" role="button" tabindex="0" aria-label="사진 크게 보기">'
-    +     (off ? '<span class="d-off">12/25까지 10% 할인</span>' : "")
     +     '<img id="dImg" src="' + esc(mid(imgs[0] || "")) + '" data-full="' + esc(imgs[0] || "") + '" alt="' + esc(p.b + " " + p.n) + ' 실물 사진" onerror="imgRetry(this)">'
     +     '<span class="d-count" id="dCount">1 / ' + imgs.length + '</span>'
     +   '</div>'
@@ -1107,7 +1046,7 @@ function renderDetail(p){
     +   '<h2 class="d-name">' + esc(p.n) + '</h2>'
     +   '<div class="d-group">' + esc(p.g || p.c || "") + ' · 상품번호 No.' + esc(p.d) + '</div>'
     +   '<div class="d-price"><div><div class="big">가격·재고는 카톡 문의</div>'
-    +     '<div class="sm">' + (off ? "12월 25일까지 가방·신발 10% 할인 적용" : "사이즈·컬러와 함께 문의해 주세요") + '</div></div>'
+    +     '<div class="sm">사이즈·컬러와 함께 문의해 주세요</div></div>'
     +     '<a class="btn kakao" href="' + KAKAO + '" target="_blank" rel="noopener noreferrer">문의하기</a></div>'
     +   '<div class="d-spec">'
     +     '<div class="row"><span class="k">브랜드</span><span class="v">' + esc(p.b) + '</span></div>'
@@ -1348,7 +1287,6 @@ document.addEventListener("click", function(e){
 document.addEventListener("keydown", function(e){
   if(e.key === "Escape"){
     if($("lb").classList.contains("on")) $("lb").classList.remove("on");
-    else if($("promo").classList.contains("on")) closePromo();
     else if($("detail").classList.contains("on")){ if(history.length > 1) history.back(); else go("#/"); }
   }
   if($("lb").classList.contains("on")){
@@ -1382,12 +1320,6 @@ $("logoBtn").addEventListener("click", function(e){
   $("searchInput").value = ""; syncSearchUI();
   go("#/"); window.scrollTo({top:0, behavior:"smooth"});
 });
-$("promoBarX").addEventListener("click", function(){ $("promoBar").classList.add("hide"); });
-function closePromo(){ $("promo").classList.remove("on"); }
-$("promoX").addEventListener("click", closePromo);
-$("promoClose").addEventListener("click", closePromo);
-$("promoToday").addEventListener("click", closePromo);
-$("promoDim").addEventListener("click", closePromo);
 $("lbClose").addEventListener("click", function(){ $("lb").classList.remove("on"); });
 $("lbPrev").addEventListener("click", function(){ stepLightbox(-1); });
 $("lbNext").addEventListener("click", function(){ stepLightbox(1); });
@@ -1403,7 +1335,6 @@ window.addEventListener("scroll", function(){
 /* ---------- 부팅 ---------- */
 function boot(){
   $("grid").innerHTML = skeletonHTML(10);
-  setTimeout(function(){ $("promo").classList.add("on"); }, 450);
   Promise.all([
     fetchJSON("data/meta.json", true),
     fetchJSON("data/deleted-ids.json").catch(function(){ return {ids:[]}; })
