@@ -24,14 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 6
+          fetch-depth: 20
 
       - name: 준비 — 기준 HEAD 확인 + 페이로드 내려받기
         run: |
           set -euo pipefail
           ok=no
-          for c in HEAD^ HEAD^^ HEAD^^^ HEAD^^^^ HEAD^^^^^; do
-            if [ "$(git rev-parse $c 2>/dev/null || true)" = "2a3433d34e280473d761c9c8f10c07272fb169df" ]; then ok=yes; break; fi
+          for c in $(git rev-list -n 16 HEAD); do
+            if [ "$c" = "2a3433d34e280473d761c9c8f10c07272fb169df" ]; then ok=yes; break; fi
           done
           if [ "$ok" != yes ]; then echo "base HEAD mismatch"; git log --oneline -5; exit 1; fi
           echo "base=2a3433d34e280473d761c9c8f10c07272fb169df ok"
