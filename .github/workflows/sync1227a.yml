@@ -1,0 +1,406 @@
+name: sync1227a
+# 1번 비비드 70a9c9296 구조(신상 307 포함 35,371건·삭제 6건 정리) + 검색용 자연스러운 띄어쓰기 복원 → 우리 사이트 동기화
+#  + 70a9c9296 수리 5건 + 인기 모델 칩(카퓌신·클래식 플랩) + robots.txt 중복 정리 + CREME 홈 h1 고유화
+#  + light v2 재생성 + 중복 정리(c-the-row canonical·sitemap / c-burberry 고유 문구) + 상위 19p 고유 SEO·카드별 alt
+#  + 첫 화면 정적 내부 크롤링 링크 + AURA 35,371
+on:
+  push:
+    paths:
+      - '.github/workflows/sync1227a.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync1227a
+  cancel-in-progress: false
+
+env:
+  SITE: museum
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 6
+
+      - name: 준비 — 기준 HEAD 확인 + 페이로드 내려받기
+        run: |
+          set -euo pipefail
+          ok=no
+          for c in HEAD^ HEAD^^ HEAD^^^ HEAD^^^^ HEAD^^^^^; do
+            if [ "$(git rev-parse $c 2>/dev/null || true)" = "f8dd5a940e4febb709d059e728754ec4953e1349" ]; then ok=yes; break; fi
+          done
+          if [ "$ok" != yes ]; then echo "base HEAD mismatch"; git log --oneline -5; exit 1; fi
+          echo "base=f8dd5a940e4febb709d059e728754ec4953e1349 ok"
+          git config --global user.name "vivid-bot"
+          git config --global user.email "vivid-bot@users.noreply.github.com"
+          git remote add v1 https://github.com/6vividmk-ui/6vividmk-ui.github.io.git
+          git fetch --no-tags --depth 1 v1 refs/heads/sync1227ap:refs/remotes/v1/pay
+          mkdir -p /tmp/pay/site
+          git show refs/remotes/v1/pay:data.tar.gz > /tmp/pay/data.tar.gz
+          git show refs/remotes/v1/pay:site-museum.tar.gz > /tmp/pay/site.tar.gz
+          test "$(sha256sum /tmp/pay/data.tar.gz | cut -d' ' -f1)" = "2b81d568d59b29e1e790a5e15de611e89d83a249d3b28da5acbab6ed4cd52cad"
+          test "$(sha256sum /tmp/pay/site.tar.gz | cut -d' ' -f1)" = "1d3664b8b801ffc00b3c8607f6e3c1c47c1e8c726add919d7bfa7f3297b97631"
+          tar -xzf /tmp/pay/data.tar.gz -C /tmp/pay
+          tar -xzf /tmp/pay/site.tar.gz -C /tmp/pay/site
+          python3 - <<'PY'
+          import json, os
+          sm = json.load(open('/tmp/pay/_shared_manifest.json', encoding='utf-8'))
+          man = json.load(open('/tmp/pay/site/_manifest.json', encoding='utf-8'))
+          assert len(sm['data_files']) == 613, len(sm['data_files'])
+          assert man['site'] == 'museum' and man['n_files'] == 10, (man.get('site'), man.get('n_files'))
+          for rel in sm['data_files']:
+              assert os.path.isfile('/tmp/pay/' + rel), rel
+          for rel in man['files']:
+              assert os.path.isfile('/tmp/pay/site/' + rel), rel
+          print('payload ok', len(sm['data_files']), len(man['files']))
+          PY
+
+      - name: 데이터·편집본 반영 + /p/ 35,371장 재렌더
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, shutil
+          sm = json.load(open('/tmp/pay/_shared_manifest.json', encoding='utf-8'))
+          man = json.load(open('/tmp/pay/site/_manifest.json', encoding='utf-8'))
+          for rel in sm.get('deletes') or []:
+              if os.path.isfile(rel):
+                  os.remove(rel)
+                  print('deleted', rel)
+          for rel in sm['data_files']:
+              os.makedirs(os.path.dirname(rel) or '.', exist_ok=True)
+              shutil.copyfile('/tmp/pay/' + rel, rel)
+          for rel in man['files']:
+              os.makedirs(os.path.dirname(rel) or '.', exist_ok=True)
+              shutil.copyfile('/tmp/pay/site/' + rel, rel)
+          print('copied data', len(sm['data_files']), 'site', len(man['files']))
+          PY
+          python3 /tmp/pay/tools/render_stubs_action.py --site museum --root . --sc /tmp/pay/sc --tpl /tmp/pay/tpl/museum_1080_1.html --out /tmp/render_result.json
+
+      - name: 가드 검증 (경로·데이터·스텁·SEO·첫 화면 링크·불변)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess, collections, hashlib, re
+
+          def sha256f(p):
+              h = hashlib.sha256()
+              with open(p, 'rb') as f:
+                  for b in iter(lambda: f.read(1 << 20), b''):
+                      h.update(b)
+              return h.hexdigest()
+
+          def gitsha(p):
+              b = open(p, 'rb').read()
+              return hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest()
+
+          sm = json.load(open('/tmp/pay/_shared_manifest.json', encoding='utf-8'))
+          man = json.load(open('/tmp/pay/site/_manifest.json', encoding='utf-8'))
+          rr = json.load(open('/tmp/render_result.json', encoding='utf-8'))
+          EXP = {'home_body': {'label': '아카이브 소개', 'texts': ['뮤지엄 에스는 럭셔리 메종의 가방과 신발, 의류, 주얼리를 도판 형식으로 엮은 온라인 아카이브다. 35,371점이 각각의 등록번호를 달고 도판에 올라 있으며, 수록된 사진은 원본 그대로 보존한다.', '브랜드별 전시장을 거닐듯 페이지를 넘기다 보면 소재와 재단, 실루엣의 차이가 눈에 들어온다. 촬영은 정면에서 시작해 측면과 안쪽으로 이어지고, 지면 번호를 따라가면 같은 하우스의 기록을 이어서 볼 수 있다. 수량과 상태, 실측은 등록번호 단위의 기록에서 확인하고, 문의는 카카오톡 채널에서 받는다.']}, 'bodies': {'browse/b/louis-vuitton/tote-bag/index.html': {'cls': 'seoBody', 'label': '기록 노트', 'texts': ['루이비통 토트백 87점을 도판으로 등재했다. 모노그램 캔버스의 표면 처리와 손잡이의 코팅 가죽 마감, 스티치 간격을 촬영 각도를 달리해 남겼다.', '바닥면과 안쪽 포켓처럼 평소 보기 어려운 부분도 가능한 범위에서 펼쳐 두었다. 네버풀과 카퓌신, 온더고처럼 자주 찾는 이름도 같은 기준으로 정리했고, 가방의 높이와 손잡이 길이는 등록번호 순으로 실측 기록에 적었다.']}, 'browse/b/bottega-veneta/bags/index.html': {'cls': 'seoBody', 'label': '기록 노트', 'texts': ['BOTTEGA VENETA의 가방 667점이 세 지면에 나뉘어 등재되어 있다. 인트레치아토의 엮임은 가죽 끈의 폭과 장력이 제품마다 달라, 도판을 나란히 놓으면 결의 차이가 드러난다.', '매듭이 놓이는 위치와 가죽 겉면의 주름, 안감의 재질도 기록에 함께 적었다. 촬영은 몸통의 비례가 먼저 읽히도록 정면에서 시작한다. 안디아모와 캄파나, 게터웨이, 클러치처럼 형태가 다른 모델을 한 지면에서 비교할 수 있다.']}, 'browse/b/chanel/dress/index.html': {'cls': 'seoBody', 'label': '기록 노트', 'texts': ['샤넬 원피스 16점을 도판으로 등재했다. 트위드 직물의 조직과 칼라·커프스의 마감, 버튼과 허리 시접 처리처럼 제작의 흔적이 남는 부분을 확대 컷으로 담았다.', '허리에 선이 들어오는지 곧게 흐르는지는 도판의 옆선을 따라가면 구분된다. 소매 길이와 총장은 등록번호별 표기로 확인한다. 안감의 봉제선과 여밈 방식도 함께 적었다. 천천히 대조해 보면 도움이 된다.']}, 'browse/b/fendi/index.html': {'cls': 'seoBody', 'label': '기록 노트', 'texts': ['펜디 105건을 가방과 모자·머플러, 의류로 나누어 도판에 등재했다. FF 모티프가 직조와 자수에서 어떻게 반복되는지, 가죽과 원단의 이음매가 어디서 마무리되는지를 품목별로 기록했다.', '크기가 작은 가방은 스트랩의 길이와 체결 방식을 따로 기록해 착용 형태를 가늠하도록 했다. 머플러와 모자처럼 작은 품목은 원단의 두께와 가장자리 처리를 따로 적어 두었다. 등재 순서는 촬영 순서와 다를 수 있다.']}, 'browse/b/c-burberry/index.html': {'cls': 'seoBody', 'label': '기록 노트', 'texts': ['BURBERRY의 의류 15점을 도판에 올렸다. 기존 등재분에 이번에 올라온 네 점을 더해 한 지면에 정리했고, 체크 패턴의 정렬과 직물의 밀도, 라펠이 서는 각도를 클로즈업 컷으로 보강했다.', '안감과 여밈 부자재의 마감 역시 기록에 덧붙였다. 도판 번호를 기준으로 읽으면 같은 옷을 다시 찾을 때 혼동이 없다. 이 지면에는 겉옷과 상의가 함께 실려 있다. 겉감의 두께가 전해지도록 빛을 달리해 찍었다.']}}, 'sample_sha': {'1083_168': 'b6c1aa87e634aac02095472a0a11e06830223d62', '3_8': '6440bd1c8581f7f55ffedc50bab33e7c4d1f6dd9', '1083_1': '5c8ab15a2bf84e192c49b6d5a30c985461e410ca', '1083_200': 'cf902047da248c6d72504769e7d19d352d732d23', '1083_218': '8cfc90aa54e281c9ea9f8aac4f6ac9f10caba048', '1081_126': '0792d4837a3def868cdd61f7fe5c0de750f6c178', '17_51': 'f07c740fbe17aa32be5a465a6bcb661aacdad1f7', '20_126': '04510d893d91ab91867a4a7f6b0f3b8e2f59b6e0', '1084_1': 'b9c3373f4423d64383daa564b9f823279eb26845', '1084_33': '63508e41ff096396c562fb9cb1fbc628fa6f28d8', '1084_205': '820bdf0a4daa4ed58a087b2f70be75ad17b00bc1', '26_178': '38d2f460cb57bcb5a21cbd81f731ae4bffdb64cf', '1084_89': '7b283dcaf170ffe59de7fa17275eba5f01d1c2b9', '997_66': '420e38f66ad8325a95e434f8a29c6d408c895711', '1084_164': 'fc73361cd7119efecebdf5e8a3d5efad87023088', '1084_165': '029e011480a51bebf4c82821b744bbb7dded4838', '1084_166': '1cec59565b5edff05cfe43360884d195a70ed32c'}, 'seo': {'browse/b/louis-vuitton/tote-bag/index.html': {'title': '루이비통 토트백 레플리카 도판 87점 등재 | 미러급 아카이브 — 뮤지엄 에스', 'desc': '뮤지엄 에스 아카이브가 루이비통 토트백 87점을 도판으로 등재했습니다. 실물 사진과 등록번호 단위 검수 기록으로 미러급 레플리카·하이엔드 레플리카·해외최상급·최상위 등급을 표기합니다. 상태와 실측은 상세 기록에서 확인하시고, 문의는 카카오톡 1:1로 받습니다.', 'h1': '루이비통 토트백 레플리카 도판 87점 — 뮤지엄 에스 아카이브', 'h2': '루이비통 토트백 도판', 'cards': 87}, 'browse/b/bottega-veneta/bags/index.html': {'title': '보테가 베네타 가방 레플리카 도판 667점 등재 | 미러급 아카이브 — 뮤지엄 에스', 'desc': '뮤지엄 에스 아카이브가 보테가 베네타 가방 667점을 3개 지면으로 나눠 도판으로 등재했습니다. 실물 사진과 등록번호 단위 검수 기록으로 미러급 레플리카·하이엔드 레플리카·해외최상급·최상위 등급을 표기합니다. 상태와 실측은 상세 기록에서 확인하시고, 문의는 카카오톡 1:1로 받습니다.', 'h1': '보테가 베네타 가방 레플리카 도판 667점 — 뮤지엄 에스 아카이브', 'h2': '보테가 베네타 가방 도판', 'cards': 240}, 'browse/b/chanel/dress/index.html': {'title': '샤넬 원피스 레플리카 도판 16점 등재 | 미러급 아카이브 — 뮤지엄 에스', 'desc': '뮤지엄 에스 아카이브가 샤넬 원피스 16점을 도판으로 등재했습니다. 실물 사진과 등록번호 단위 검수 기록으로 미러급 레플리카·하이엔드 레플리카·해외최상급·최상위 등급을 표기합니다. 상태와 실측은 상세 기록에서 확인하시고, 문의는 카카오톡 1:1로 받습니다.', 'h1': '샤넬 원피스 레플리카 도판 16점 — 뮤지엄 에스 아카이브', 'h2': '샤넬 원피스 도판', 'cards': 16}, 'browse/b/fendi/index.html': {'title': 'FENDI 펜디 레플리카 도판 105점 등재 — 가방·머플러·의류 아카이브 | 뮤지엄 에스', 'desc': '뮤지엄 에스 아카이브가 FENDI(펜디) 가방·머플러·의류 105점을 도판으로 등재했습니다. 실물 사진과 등록번호 단위 검수 기록으로 미러급 레플리카·하이엔드 레플리카·해외최상급·최상위 등급을 표기합니다. 상태와 실측은 상세 기록에서 확인하시고, 문의는 카카오톡 1:1로 받습니다.', 'h1': 'FENDI 펜디 레플리카 도판 105점 — 뮤지엄 에스 아카이브', 'h2': 'FENDI 펜디 도판', 'cards': 105}, 'browse/b/c-burberry/index.html': {'title': '버버리 의류 15점 전체 레플리카 도판 — 신상 4점 포함 | 미러급 — 뮤지엄 에스', 'desc': '뮤지엄 에스 아카이브가 버버리 의류 15점을 도판으로 등재했습니다. 신상 4점이 더해진 전체 목록으로, 미러급 레플리카와 하이엔드 레플리카·해외최상급·최상위 등급을 등록번호 단위 검수 기록과 함께 표기합니다. 상태와 실측은 상세 기록에서 확인하시고, 문의는 카카오톡 1:1로 받습니다.', 'h1': '버버리 의류 15점 전체 레플리카 도판 — 신상 4점 포함 · 뮤지엄 에스', 'h2': '버버리 의류 신상 포함 전체 도판', 'cards': 15}}, 'alt_has': {'browse/b/louis-vuitton/tote-bag/index.html': ['루이비통 네버풀 도판 실물 사진 · 상품번호 ']}, 'cb_title': '버버리 의류 15점 전체 레플리카 도판 — 신상 4점 포함 | 미러급 — 뮤지엄 에스', 'unch': {'contact.js': '32069deddf90c23e4c1e2a6cd0a83afc8c8f3ba0', 'edited.json': '10804fd42b9cec00f2c1bedbee8915163c0016bb', 'data/edited.json': '10804fd42b9cec00f2c1bedbee8915163c0016bb', 'moved.json': 'bf298777f5a874dc0836764d13c385b8e584313d', 'deleted.json': 'f936941268c7072e0428030c28022a015bfce6ad', 'data/deleted.json': 'f936941268c7072e0428030c28022a015bfce6ad', 'data/deleted-ids.json': '32048cb8acbcbf1c79be6c12cea65fb3fbe8c4e6', 'data/merged.json': '4d6b9ff91f6ae5d6db042a255f36ca62e8bbbdcd', 'data/duplicates.json': '4490d62334a49a25d2d370e2597e52dd0985f6f0', '404.html': 'dd62a43126efb4969764027fc4a55d90e68fb986', 'manifest.json': 'e899ae2bbf0e631f05c21c85b4cddbed0fa46162', 'stat.js': 'e77269561ad4fb13114c31031b68c7b37e30fb46', 'tools/build_light.py': '0d2a1808801eaab7b16c3590d68549a6888ed9c8', 'tools/build_nav_index.py': 'd952863c941787e4515054ca540523637e7dc19b', 'sitemap.xml': '5208fc301675f2745a15f60be4f7cb6fff3c1492', 'sitemap-1.xml': '3769ba12fb45efce3479fdefc64cf584a6be2562', 'sitemap-2.xml': '406f497524e46bea2dab05a1c06fb174576294fe', 'sitemap-3.xml': '4683cd05713fb83ed10ec8285b8677acb436e35c', 'sitemap-4.xml': 'd27d5501b67a9894993648416f36cf76dc35e741', 'sitemap-5.xml': '1dc18dd1d17d396629dd0dffc99e64af4ca55e54', 'sitemap-6.xml': '50ff8a3979e3b96a3369cdfd69a27434336aef09', 'sitemap-m.xml': 'e9ea5d2fc3ebac34d00477867ad41528db94b73a', 'sitemap-guide.xml': '8f352d3629b4eee5b071b5abe184df72c8350fe5', 'browse/index.html': 'eb916353e76c132e55647c82696bd41b76c7e913', 'browse/b/index.html': '821a71c62b6d532799b9ee5aee81d48d4afa7f83', 'browse/m/index.html': '27dfb0aab9d28ea0d61ce51334c85bb0afff8a56', 'browse/b/burberry/clothing/index.html': 'efc7151490e98716b8f60e3f37b55a1471266972', 'browse/b/the-row/clothing/index.html': 'eb0739e9a5b7b574db612af12c98ca48b6840496', 'browse/b/chanel/bags/index.html': '18ea9eb833233942558eeedcefc9260a5fbe7157'}, 'idx_links': 40, 'idx_must': ['/browse/', '/browse/g/bag/', '/browse/g/clothes/', '/browse/g/shoes/', '/browse/g/wallet/', '/browse/b/chanel/', '/browse/b/dior/', '/browse/b/prada/', '/browse/b/louis-vuitton/', '/browse/b/hermes/'], 'cc_sha': '7bbfe297c354f0651ec360b5c143a08afb68ce6c', 'creme_h1': None, 'robots_txt': 'User-agent: *\nAllow: /\n\nSitemap: https://maybe009200-dot.github.io/sitemap.xml\nSitemap: https://maybe009200-dot.github.io/sitemap-belluce.xml\n', 'robots_lines': 2}
+          SITE = 'museum'
+
+          assert rr['total'] == 35371 and rr['new'] == 307 and rr['changed'] + rr['same'] + rr['new'] == 35371 and not rr['gone'], rr
+
+          out = subprocess.run(['git', 'status', '--porcelain', '-uall'], capture_output=True, text=True).stdout
+          chg = set(); dele = set()
+          for ln in out.splitlines():
+              if not ln.strip():
+                  continue
+              st = ln[:2]; p = ln[3:].split(' -> ')[-1].strip('"')
+              if 'D' in st: dele.add(p)
+              else: chg.add(p)
+          data_files = set(sm['data_files']); site_files = set(man['files'])
+          pchg = {p for p in chg if p.startswith('p/')}
+          other = chg - data_files - site_files - pchg
+          assert not other, ('unexpected changed', sorted(other)[:10])
+          assert dele == set(sm['deletes']), ('deleted', sorted(dele))
+          assert data_files <= chg, ('data missing', len(data_files - chg))
+          assert site_files <= chg, ('site missing', len(site_files - chg))
+          assert len(pchg) == rr['new'] + rr['changed'], len(pchg)
+          assert all(re.fullmatch(r'p/[^/]+/index\.html', p) for p in pchg)
+          print('changed paths ok: data', len(data_files), 'site', len(site_files), 'p', len(pchg), 'deleted', len(dele))
+
+          for rel, h in sm['data_sha256'].items():
+              assert sha256f(rel) == h, ('data sha', rel)
+
+          m = json.load(open('data/meta.json', encoding='utf-8'))
+          assert m['total'] == 35371 and m['updated'] == '2026-12-27T01:59:56.647Z' and m['latest'] == 1798280447, (m['total'], m['updated'])
+          assert m['light']['v'] == 2 and m['light']['bucket'] == 64 and m['light']['tag'] == '2026-12-27T01:59:56.647Z', m['light']
+          assert 'stale' not in m['light'] or m['light'].get('stale') in (None, False), m['light']
+          assert m['feed'] == {'all': 118, 'chunk': 300}, m['feed']
+          assert m['fewphoto']['count'] == 3 and m['sizediff']['count'] == 0, (m['fewphoto'], m['sizediff'])
+          g = {x['key']: x['count'] for x in m['groups']}
+          assert g == {'bag': 14985, 'clothes': 5478, 'shoes': 9455, 'wallet': 2253, 'watch': 445,
+                       'jewelry': 1237, 'hat': 1461, 'belt': 57}, g
+          bc = {x['slug']: x['count'] for x in m['categories']}
+          assert len(m['categories']) == 138 and bc.get('chanel') == 5557 and bc.get('c-dior') == 904 and bc.get('c-loewe') == 88, len(m['categories'])
+          assert bc.get('c-burberry') == 15 and bc.get('c-the-row') == 10, (bc.get('c-burberry'), bc.get('c-the-row'))
+
+          for fn, n in (('s-bag', 14985), ('s-clothes', 5478), ('s-shoes', 9455), ('s-wallet', 2253),
+                        ('s-jewelry', 1237), ('s-watch', 445), ('s-hat', 1461), ('s-belt', 57)):
+              arr = json.load(open('data/%s.json' % fn, encoding='utf-8'))
+              assert len(arr) == n, (fn, len(arr))
+              # 자연스러운 띄어쓰기 복원 — 공백 없는 상품명 0건
+              assert not any(' ' not in str(r[0]) for r in arr), ('no space name', fn)
+          sb = json.load(open('data/s-bag.json', encoding='utf-8'))
+          bag = {r[5]: r for r in sb}
+          assert bag['1083_168'][0] == '샤넬 11.12 클래식 핸드백', bag['1083_168']
+          assert bag['1083_200'][0] == '샤넬 코스메틱 케이스', bag['1083_200']
+          assert bag['3_8'][0] == '보테가 베네타 놋', bag['3_8']
+          assert bag['20_126'][10] == '숄더·크로스·토트' and bag['20_126'][3] == '436765', bag['20_126']
+          assert bag['1084_205'][0] == '에르메스 에블린', bag['1084_205']
+          assert '21_7666' not in bag
+          cc = collections.Counter(r[0] for r in sb)
+          assert (cc['샤넬 11.12 클래식 핸드백'], cc['샤넬 코스메틱 케이스'], cc['보테가 베네타 놋'], cc['에르메스 에블린']) == (684, 41, 20, 46), (
+              cc['샤넬 11.12 클래식 핸드백'], cc['샤넬 코스메틱 케이스'], cc['보테가 베네타 놋'], cc['에르메스 에블린'])
+          assert (cc['샤넬11.12클래식핸드백'], cc['샤넬코스메틱케이스'], cc['보테가베네타놋']) == (0, 0, 0)
+          for fn, pid, nm in (('s-clothes', '1084_1', '몽클레어 의류'), ('s-jewelry', '1084_33', '샤넬 브로치'),
+                              ('s-shoes', '1084_145', '더 로우 신발')):
+              arr = json.load(open('data/%s.json' % fn, encoding='utf-8'))
+              dd = {r[5]: r for r in arr}
+              assert dd[pid][0] == nm, (fn, pid, dd[pid][0])
+          assert ' - ' not in ''.join(r[0] for r in json.load(open('data/s-wallet.json', encoding='utf-8'))[:50])
+          nb = {r['i']: r for r in json.load(open('data/n/bag-0.json', encoding='utf-8'))}
+          assert nb['1084_205']['n'] == '에르메스 에블린' and nb['1083_168']['n'] == '샤넬 11.12 클래식 핸드백'
+          nx = json.load(open('data/nx.json', encoding='utf-8'))
+          assert len(nx['n']['all']) == 118 and sum(nx['n']['all']) == 35377, (len(nx['n']['all']), sum(nx['n']['all']))
+          assert not os.path.exists('data/n/all-118.json') and not os.path.exists('data/l/n/all-118.json')
+          mv = json.load(open('moved.json', encoding='utf-8'))
+          assert len(mv['items']) == 1411, len(mv['items'])
+          d = json.load(open('deleted.json', encoding='utf-8'))
+          assert len(d['items']) == 446, len(d['items'])
+          print('data ok')
+
+          # 12-27 70a9c9296 수리 5건 + 삭제 6건 잔류 정리
+          assert '21_7666' not in bag and '1081_144' not in bag
+          for _fn, _gone in (('s-bag', ['1081_144', '21_7666']), ('s-clothes', ['1078_41', '1078_55', '15_550']), ('s-hat', ['1078_58'])):
+              _ids = {r[5] for r in json.load(open('data/%s.json' % _fn, encoding='utf-8'))}
+              assert not (_ids & set(_gone)), (_fn, _ids & set(_gone))
+          _cl = {r[5]: r for r in json.load(open('data/s-clothes.json', encoding='utf-8'))}
+          assert _cl['997_66'][10] == '아우터', _cl['997_66']
+          _sh = {r[5]: r for r in json.load(open('data/s-shoes.json', encoding='utf-8'))}
+          assert [_sh[k][10] for k in ('1084_164', '1084_165', '1084_166')] == ['부츠', '부츠', '부츠']
+          _ht = {r[5]: r for r in json.load(open('data/s-hat.json', encoding='utf-8'))}
+          assert _ht['26_178'][0] == '미우미우 귀마개' and _ht['26_178'][2] == '귀마개', _ht['26_178']
+          _hat1 = {it['i']: it for it in json.load(open('data/n/hat-1.json', encoding='utf-8'))}
+          assert 'i1761115613947_1401_0_1.jpg' in _hat1['26_178']['m'][0], _hat1['26_178']['m'][0]
+          _jew = {it['i']: it for it in json.load(open('data/n/jewelry-0.json', encoding='utf-8'))}
+          assert 'a1797088697863_2141.jpg' in _jew['1084_89']['m'][0], _jew['1084_89']['m'][0]
+          _bag48 = {it['i'] for it in json.load(open('data/n/bag-48.json', encoding='utf-8'))}
+          assert '21_7666' not in _bag48
+          _amb = json.load(open('data/ambiguous.json', encoding='utf-8'))
+          assert len(_amb['items']) == 3954, len(_amb['items'])
+          _sub = m['light']['sub']
+          assert _sub['clothes']['outer']['count'] == 2495 and _sub['clothes']['top']['count'] == 1964, _sub['clothes']
+          assert _sub['shoes']['boots']['count'] == 1451 and _sub['shoes']['loafer']['count'] == 4532, _sub['shoes']
+          assert not os.path.exists('p/21_7666') and not os.path.exists('p/1081_144') and not os.path.exists('p/1078_55') and not os.path.exists('p/1078_41') and not os.path.exists('p/1078_58') and not os.path.exists('p/15_550')
+          print('70a9c9296 fixes ok')
+
+          for pid, sh in EXP['sample_sha'].items():
+              assert gitsha('p/%s/index.html' % pid) == sh, ('stub sha', pid)
+          s168 = open('p/1083_168/index.html', encoding='utf-8').read()
+          t168 = re.search(r'<title>(.*?)</title>', s168).group(1)
+          assert '샤넬 11.12 클래식 핸드백' in t168 and '샤넬11.12클래식핸드백' not in t168, t168
+          s38 = open('p/3_8/index.html', encoding='utf-8').read()
+          t38 = re.search(r'<title>(.*?)</title>', s38).group(1)
+          assert '보테가 베네타 놋' in t38 and '보테가베네타놋' not in t38, t38
+          snew = open('p/1084_1/index.html', encoding='utf-8').read()
+          tnew = re.search(r'<title>(.*?)</title>', snew).group(1)
+          assert '몽클레어 의류' in tnew and '몽클레어의류' not in tnew, tnew
+          for pid in EXP['sample_sha'].keys():
+              s = open('p/%s/index.html' % pid, encoding='utf-8').read()
+              assert 'content="index, follow"' in s and 'noindex' not in s, ('robots', pid)
+              assert '<link rel="canonical" href="https://maybe009200-dot.github.io/p/%s/">' % pid in s, ('canonical', pid)
+              assert '6vividmk-ui' not in s, ('domain?', pid)
+              for k in ['미러급', '하이엔드 레플리카', '해외최상급', '최상위']:
+                  assert k in s, ('kw4', pid, k)
+          dirs = len([d for d in os.listdir('p') if os.path.isdir(os.path.join('p', d))])
+          assert dirs == 35371, dirs
+          print('stubs ok', dirs)
+
+          BAD = ['할인', '1만원', '홀리데이', 'HOLIDAY', 'holiday', 'd-deal', 'dealOn', 'dealHTML', 'holidayChip',
+                 'holidayHint', 'data-alt', 'tnRotate', 'promo', 'FRIEND EVENT', '쿠폰', '프로모션', '특가', '크리스마스']
+          for rel, e in EXP['seo'].items():
+              s = open(rel, encoding='utf-8').read()
+              assert '<title>%s</title>' % e['title'] in s, ('title', rel)
+              assert '<meta name="description" content="%s">' % e['desc'] in s, ('desc', rel)
+              assert '<meta property="og:title" content="%s">' % e['title'] in s, ('og:title', rel)
+              assert '<meta name="twitter:title" content="%s">' % e['title'] in s, ('tw:title', rel)
+              assert '<h1' in s and '>%s</h1>' % e['h1'] in s, ('h1', rel)
+              assert '>%s</h2>' % e['h2'] in s, ('h2', rel)
+              alts = re.findall(r'<img src="[^"]*" alt="([^"]*)"', s)
+              assert len(alts) == e['cards'] == len(set(alts)), ('alts', rel, len(alts), len(set(alts)))
+              assert all('상품번호' in a for a in alts), ('alt fmt', rel)
+              assert s.count('alt="') == e['cards'], ('alt count', rel)
+              for b in BAD:
+                  assert b not in s, ('bad word', rel, b)
+              assert 's5pXXyHe' not in s
+          for rel, needles in EXP['alt_has'].items():
+              s = open(rel, encoding='utf-8').read()
+              for nd in needles:
+                  assert nd in s, ('alt spaced', rel, nd)
+          print('seo ok', len(EXP['seo']))
+
+          ctr = open('browse/b/c-the-row/index.html', encoding='utf-8').read()
+          assert '<link rel="canonical" href="https://maybe009200-dot.github.io/browse/b/the-row/clothing/">' in ctr
+          cb = open('browse/b/c-burberry/index.html', encoding='utf-8').read()
+          bcl = open('browse/b/burberry/clothing/index.html', encoding='utf-8').read()
+          def fld(s, rx):
+              mm = re.search(rx, s, re.S)
+              return mm.group(1) if mm else ''
+          assert fld(cb, r'<title>(.*?)</title>') == EXP['cb_title'] and fld(cb, r'<title>(.*?)</title>') != fld(bcl, r'<title>(.*?)</title>')
+          assert fld(cb, r'<h1[^>]*>(.*?)</h1>') != fld(bcl, r'<h1[^>]*>(.*?)</h1>')
+          assert fld(cb, r'<h2[^>]*>(.*?)</h2>') != fld(bcl, r'<h2[^>]*>(.*?)</h2>')
+          assert fld(cb, r'<meta name="description" content="(.*?)">') != fld(bcl, r'<meta name="description" content="(.*?)">')
+          smx = open('sitemap-browse.xml', encoding='utf-8').read()
+          assert 'c-the-row' not in smx and smx.count('<url>') == 953, smx.count('<url>')
+          sm7 = open('sitemap-7.xml', encoding='utf-8').read()
+          assert sm7.count('<loc>') == 5377 and '/p/1084_1/' in sm7 and '/p/1084_307/' in sm7 and '/p/1083_243/' in sm7, sm7.count('<loc>')
+          tot_locs = sum(open('sitemap-%d.xml' % i, encoding='utf-8').read().count('<loc>') for i in range(1, 8))
+          assert tot_locs == 35379, tot_locs
+          print('dup cleanup ok; sitemap-7 +307 ok', tot_locs)
+
+          # 첫 화면(index.html) 정적 내부 크롤링 링크 + AURA 35,371 + 난독화 카카오 링크 불변
+          idx = open('index.html', encoding='utf-8').read()
+          assert 'id="seoNav"' in idx, 'no seoNav'
+          nst = len(re.findall(r'<a [^>]*href="/[^"#]*"', idx))
+          assert nst == EXP['idx_links'], (nst, EXP['idx_links'])
+          for href in EXP['idx_must']:
+              assert ('href="%s"' % href) in idx, ('idx link missing', href)
+          assert hashlib.sha1(','.join(re.findall(r'\d{2,3}(?:,\d{2,3}){15,}', idx)).encode()).hexdigest() == EXP['cc_sha'], 'charcode changed'
+          if SITE == 'aura':
+              assert '35,371' in idx and '34,827' not in idx
+          else:
+              assert '34,827' not in idx
+          assert 'MUSEUM S' in idx
+          print('index static links ok', nst)
+
+          # 12-27: 인기 모델 칩(카퓌신 149 · 클래식 플랩 1,243) + CREME 홈 <h1> 고유화
+          assert idx.count("['카퓌신','카푸신']") == 1, 'chip alias'
+          assert "{l:'카퓌신', q:'카퓌신'}" in idx and "{l:'클래식 플랩', q:'클래식'}" in idx, 'bag model chips'
+          assert "q:'카푸신'" not in idx and "q:'클래식 플랩'" not in idx, 'old chip remains'
+          assert 'Quiet Luxury,<br>Curated for You' not in idx, 'old h1 remains'
+          if EXP['creme_h1']:
+              assert EXP['creme_h1'] in idx, 'creme h1 missing'
+          print('chips+h1 ok')
+
+          # 12-27: robots.txt — 중복 Sitemap 줄 정리 (sitemap.xml 1줄, MUSEUM 은 belluce 1줄 추가 유지)
+          rb = open('robots.txt', encoding='utf-8').read()
+          assert rb == EXP['robots_txt'], ('robots.txt mismatch', rb[:160])
+          assert rb.count('Sitemap:') == EXP['robots_lines'], rb
+          assert 'raw.githubusercontent' not in rb
+          print('robots ok', EXP['robots_lines'])
+
+          # 4곳 고유 SEO 소개 본문(하단 정적 <section>) + wishBulkText [No.상품번호] (1번 aacc8c710)
+          hsec = re.search(r'<section class="seoIntro".*?</section>', idx, re.S)
+          assert hsec and idx.count('class="seoIntro"') == 1, 'no seoIntro'
+          hsec = hsec.group(0)
+          assert 'aria-label="%s"' % EXP['home_body']['label'] in hsec, 'home body label'
+          for _t in EXP['home_body']['texts']:
+              assert _t in hsec, ('home body text', _t[:18])
+          hplain = re.sub(r'<[^>]+>', '', hsec).replace(EXP['home_body']['label'], '').strip()
+          _hn = len(re.sub(r'\s+', '', hplain))
+          assert 150 <= _hn <= 300, ('home body len', _hn)
+          assert hsec.count('<p ') == 3 and '<script' not in hsec and '<details' not in hsec and '<a ' not in hsec, 'home body shape'
+          assert idx.index('class="seoIntro"') < idx.index('id="seoNav"') < idx.index('</footer>'), 'seoIntro not in footer'
+          for _b in BAD:
+              assert _b not in hsec, ('home body bad', _b)
+          assert "var no = String(p.d == null ? '' : p.d).trim();" in idx, 'wishBulkText var missing'
+          assert "lines.push((i+1) + '. ' + (no ? '[No.' + no + '] ' : '') + (p.n || '') + ' ' + productUrl(p));" in idx, 'wishBulkText push missing'
+          assert idx.count('var no = String(p.d') == 1, 'wishBulkText dup'
+          assert "lines.push((i+1) + '. ' + (p.n || '') + ' ' + productUrl(p));" not in idx, 'wishBulkText old line remains'
+          for _rel, _e in EXP['bodies'].items():
+              _s = open(_rel, encoding='utf-8').read()
+              assert _s.count('class="seoBody"') == 1, ('seoBody count', _rel)
+              _m = re.search(r'<section class="seoBody".*?</section>', _s, re.S)
+              assert _m, ('seoBody missing', _rel)
+              _sec = _m.group(0)
+              assert 'aria-label="%s"' % _e['label'] in _sec, ('body label', _rel)
+              for _t in _e['texts']:
+                  assert _t in _sec, ('body text', _rel, _t[:18])
+              _plain = re.sub(r'<[^>]+>', '', _sec).replace(_e['label'], '').strip()
+              _n = len(re.sub(r'\s+', '', _plain))
+              assert 150 <= _n <= 300, ('body len', _rel, _n)
+              assert _sec.count('<p ') == 3 and '<script' not in _sec and '<details' not in _sec and '<a ' not in _sec, ('body shape', _rel)
+              assert _s.index('class="seoBody"') < _s.index('</main>'), ('body pos', _rel)
+          print('seo body ok', len(EXP['bodies']) + 1)
+
+          for k, v in EXP['unch'].items():
+              assert os.path.isfile(k), ('unch missing', k)
+              assert gitsha(k) == v, ('unchanged changed', k, gitsha(k)[:16], v[:16])
+          assert 's5pXXyHe' not in open('contact.js', encoding='utf-8').read()
+          print('unch ok', len(EXP['unch']))
+          print('GUARD PASS')
+          PY
+
+      - name: 커밋·푸시
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -q -m "12/27 1번 70a9c9296 구조(신상 307 포함 35,371건) 동기화 — 검색용 자연스러운 띄어쓰기 복원 · light v2 재생성 · c-the-row canonical·sitemap 정리 · c-burberry 고유 문구 · 상위 19p 고유 SEO·카드별 alt · 첫 화면 정적 내부 링크 · 4곳 고유 SEO 소개 본문(홈+19p+c-burberry) · wishBulkText [No.상품번호] (aacc8c710) · 70a9c9296 수리 5건(997_66 아우터·26_178 미우미우 귀마개+표지·1084_164~166 부츠·1084_89 표지·ambiguous 3,954) · 인기 모델 칩(카퓌신 149·클래식 플랩 1,243) · robots.txt 중복 정리 · CREME 홈 h1 고유화" --no-verify
+            for i in 1 2 3; do
+              if git push origin HEAD:main; then break; fi
+              echo "push 재시도 $i"; sleep 5
+              git pull --rebase origin main || true
+            done
+          else
+            echo "바꿀 것 없음 — 이미 반영됨"
+          fi
+          echo "HEAD $(git rev-parse HEAD)"
+
+      - name: 임시 워크플로 삭제
+        run: |
+          set -euo pipefail
+          if [ -f .github/workflows/sync1227a.yml ]; then
+            git rm -q .github/workflows/sync1227a.yml
+            git commit -q -m "임시 동기화 워크플로 제거 [skip ci]" --no-verify
+            for i in 1 2 3; do
+              if git push origin HEAD:main; then break; fi
+              sleep 5
+              git pull --rebase origin main || true
+            done
+          fi
+          echo "FINAL $(git rev-parse HEAD)"
+
+      - name: 라이브 반영 확인 (meta·스텁·SEO·워크플로 404, 최대 54회)
+        run: |
+          set -euo pipefail
+          url="https://maybe009200-dot.github.io"
+          ok=no
+          for i in $(seq 1 54); do
+            code=$(curl -sS -m 20 -o /tmp/live_meta.json -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/data/meta.json?notrack=1&v=ci$(date +%s)$i" || true)
+            mu=$(python3 -c "import json;print(json.load(open('/tmp/live_meta.json')).get('updated'))" 2>/dev/null || echo x)
+            mt=$(python3 -c "import json;print(json.load(open('/tmp/live_meta.json')).get('total'))" 2>/dev/null || echo x)
+            st=$(python3 -c "import json;m=json.load(open('/tmp/live_meta.json'));print('yes' if not m.get('light',{}).get('stale') else 'no')" 2>/dev/null || echo x)
+            c1=$(curl -sS -m 20 -o /tmp/live_s168.html -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/p/1083_168/?notrack=1&v=ci$(date +%s)$i" || true)
+            c2=$(curl -sS -m 20 -o /tmp/live_s38.html -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/p/3_8/?notrack=1&v=ci$(date +%s)$i" || true)
+            c3=$(curl -sS -m 20 -o /tmp/live_cb.html -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/browse/b/c-burberry/?notrack=1&v=ci$(date +%s)$i" || true)
+            c4=$(curl -sS -m 20 -o /tmp/live_tr.html -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/browse/b/c-the-row/?notrack=1&v=ci$(date +%s)$i" || true)
+            c5=$(curl -sS -m 20 -o /tmp/live_sm.xml -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/sitemap-browse.xml?notrack=1&v=ci$(date +%s)$i" || true)
+            c6=$(curl -sS -m 20 -o /tmp/live_idx.html -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/?notrack=1&v=ci$(date +%s)$i" || true)
+            c7=$(curl -sS -m 20 -o /tmp/live_new.html -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/p/1084_1/?notrack=1&v=ci$(date +%s)$i" || true)
+            wf=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/.github/workflows/sync1227a.yml?v=ci$(date +%s)$i" || true)
+            c8=$(curl -sS -m 20 -o /tmp/live_robots.txt -w '%{http_code}' -H 'Cache-Control: no-cache' "$url/robots.txt?notrack=1&v=ci$(date +%s)$i" || true)
+            echo "try $i meta $code $mt $mu stale=$st s168 $c1 s38 $c2 cb $c3 tr $c4 sm $c5 idx $c6 new $c7 wf $wf rob $c8"
+            if [ "$code" = "200" ] && [ "$mt" = "35371" ] && [ "$mu" = "2026-12-27T01:59:56.647Z" ] && [ "$st" = "yes" ] && [ "$c1" = "200" ] && [ "$c2" = "200" ] && [ "$c3" = "200" ] && [ "$c4" = "200" ] && [ "$c5" = "200" ] && [ "$c6" = "200" ] && [ "$c7" = "200" ] && [ "$wf" = "404" ] && [ "$c8" = "200" ]; then
+              t168=$(grep -o '<title>[^<]*</title>' /tmp/live_s168.html | head -1 || true)
+              t38=$(grep -o '<title>[^<]*</title>' /tmp/live_s38.html | head -1 || true)
+              tnew=$(grep -o '<title>[^<]*</title>' /tmp/live_new.html | head -1 || true)
+              if [[ "$t168" = *'샤넬 11.12 클래식 핸드백'* && "$t168" != *'샤넬11.12클래식핸드백'* && "$t38" = *'보테가 베네타 놋'* && "$tnew" = *'몽클레어 의류'* ]] \
+                 && grep -qF '버버리 의류 15점 전체 레플리카 도판 — 신상 4점 포함 | 미러급 — 뮤지엄 에스' /tmp/live_cb.html && grep -qF 'browse/b/the-row/clothing/">' /tmp/live_tr.html \
+                 && ! grep -qF 'c-the-row' /tmp/live_sm.xml && grep -qF 'id="seoNav"' /tmp/live_idx.html && grep -qF 'MUSEUM S' /tmp/live_idx.html \
+                 && grep -qF 'class="seoIntro"' /tmp/live_idx.html && grep -qF '뮤지엄 에스는 럭셔리 메종의 가방과 신발' /tmp/live_idx.html \
+                 && grep -qF "var no = String(p.d == null ? '' : p.d).trim();" /tmp/live_idx.html \
+                 && grep -qF 'class="seoBody"' /tmp/live_cb.html && grep -qF 'BURBERRY의 의류 15점을 도판에 올렸' /tmp/live_cb.html   && [ "$(grep -c '^Sitemap:' /tmp/live_robots.txt)" = "2" ] && ! grep -qF 'raw.githubusercontent' /tmp/live_robots.txt  && grep -qF "['카퓌신','카푸신']" /tmp/live_idx.html && grep -qF "{l:'클래식 플랩', q:'클래식'}" /tmp/live_idx.html && ! grep -qF "q:'카푸신'" /tmp/live_idx.html && ! grep -qF 'Quiet Luxury,<br>Curated for You' /tmp/live_idx.html; then ok=yes; break; fi
+            fi
+            sleep 10
+          done
+          echo "live ok=$ok"
+          test "$ok" = yes
