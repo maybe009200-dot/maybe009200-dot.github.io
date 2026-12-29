@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="rxd rx-museum">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1593,6 +1593,471 @@ body.shared-view #wishSavePhotos{display:none !important}
 .d-model-link:active{opacity:.82}
 </style>
 <script src="/contact.js" defer></script>
+<!-- ===== rx-design 2026-12-28: museum full redesign (4-site differentiation) ===== -->
+<link id="rx-fonts" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript id="rx-fonts-ns"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"></noscript>
+<style id="rx-design">
+/* ============================================================================
+   MUSEUM S — "Swiss Exhibition Archive Gallery"  (rx-museum, 2026-12-28)
+   쿨 갤러리 콘크리트 #F4F4F1 · 잉크 블랙 #111111 · 스위스 전시 버밀리온 #C83E2B(활성 번호·작은 점에만)
+   좌측 그로테스크 로고 · 번호 인덱스 스트립 · 전면 콘택트 시트 히어로
+   · 직각 1px 프레임 카드(4열) · 박물관 도록형 푸터
+   ========================================================================== */
+html.rx-museum{
+  --bg:#FFFFFF; --paper:#FFFFFF; --ink:#111111; --ink-soft:#3A3A3A; --muted:#8E8E8E;
+  --line:#E4E4E4; --line-soft:#F2F2F2; --accent:#111111; --accent-soft:#F4F4F2;
+  --radius:0px; --hdr:64px; --tn:30px;
+  --rx-grot:"Space Grotesk","Noto Sans KR",Helvetica,Arial,sans-serif;
+  --rx-sans:"Noto Sans KR","Space Grotesk",Helvetica,Arial,sans-serif;
+  --rx-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --rx-verm:#C83E2B;
+}
+html.rx-museum body{background:#F4F4F1; color:#111111; font-family:var(--rx-sans); font-weight:300; letter-spacing:0}
+
+/* ---------------- 상단 공지 (아카이브 노티스) ---------------- */
+html.rx-museum .topnote{
+  background:#F4F4F1; color:#111111; border-bottom:1px solid #111111; height:var(--tn);
+  font-family:var(--rx-mono); font-size:8.5px; letter-spacing:.16em; text-transform:uppercase;
+  justify-content:space-between; padding:0 18px;
+}
+html.rx-museum .topnote .tn-dot{background:var(--rx-verm); border-radius:50%; width:5px; height:5px}
+html.rx-museum .topnote .tn-t{font-family:var(--rx-mono); letter-spacing:.16em; font-weight:400}
+html.rx-museum .topnote .tn-a{
+  background:#111111; color:#fff; border-radius:0; font-family:var(--rx-mono);
+  font-size:8.5px; letter-spacing:.14em; height:20px; padding:0 9px; gap:5px;
+}
+
+/* ---------------- 헤더: 좌측 정렬 그로테스크 워드마크 ---------------- */
+html.rx-museum .hdr{
+  height:var(--hdr); padding:0 12px; background:#F4F4F1; border-bottom:1px solid #111111;
+  display:grid; grid-template-columns:auto auto 1fr auto; align-items:center; gap:0 4px;
+}
+html.rx-museum .hdr #menuBtn{grid-column:1; justify-self:start; color:#111111}
+html.rx-museum .hdr .logo{
+  grid-column:2; justify-self:start; margin:0; padding:0 0 0 6px; display:inline-flex;
+  align-items:baseline; gap:14px; line-height:1; text-transform:uppercase;
+  font-family:var(--rx-grot); font-size:24px; font-weight:700; letter-spacing:-.03em;
+  color:#111111;
+}
+html.rx-museum .hdr .logo::after{
+  content:"ARCHIVE / SEOUL"; font-family:var(--rx-mono); font-size:8px; font-weight:400;
+  letter-spacing:.14em; color:#8E8E8E; transform:translateY(-1px);
+}
+html.rx-museum .hdr-right{grid-column:4; justify-self:end}
+html.rx-museum .hdr .ic{color:#111111; border-radius:0}
+html.rx-museum .hdr .ic svg{stroke-width:1.25; width:19px; height:19px}
+html.rx-museum .hdr .ic:active{background:#F4F4F2}
+html.rx-museum .badge{background:#111111; color:#fff; border-radius:0; font-family:var(--rx-mono)}
+
+/* ---------------- 번호 인덱스 스트립 (01 전체 / 02 가방 …) ---------------- */
+html.rx-museum .catmenu{
+  counter-reset:rxidx; display:flex; gap:0; justify-content:flex-start; align-items:stretch;
+  padding:0; margin:0; background:#F4F4F1; border-bottom:1px solid #111111;
+  overflow-x:auto; scrollbar-width:none;
+}
+html.rx-museum .catmenu::-webkit-scrollbar{display:none}
+html.rx-museum .catmenu a{
+  counter-increment:rxidx; flex:none; display:inline-flex; align-items:baseline; gap:9px;
+  padding:11px 24px 11px 18px; border-right:1px solid #111111; border-bottom:0;
+  font-family:var(--rx-grot); font-size:11.5px; font-weight:600; letter-spacing:.06em;
+  color:#111111; text-transform:uppercase; line-height:1.2; position:relative;
+}
+html.rx-museum .catmenu a::before{
+  content:counter(rxidx,decimal-leading-zero); font-family:var(--rx-mono); font-size:9.5px;
+  font-weight:500; letter-spacing:0; color:#9A9A9A;
+}
+html.rx-museum .catmenu a.on{background:#111111; color:#fff}
+html.rx-museum .catmenu a.on::before{color:var(--rx-verm); opacity:1}
+html.rx-museum .catmenu a.on::after{display:none}
+
+/* ---------------- 히어로: 전면 콘택트 시트 / 아카이브 인덱스 ---------------- */
+html.rx-museum .hero{background:#F4F4F1; padding:0}
+html.rx-museum .hero-inner{
+  display:grid; grid-template-columns:minmax(0,1fr); gap:0;
+  max-width:1440px; margin:0 auto; padding:0 48px 6px; height:auto; min-height:0;
+  overflow:visible; background:#F4F4F1;
+}
+html.rx-museum .hm-fig{
+  grid-column:1; display:flex; align-items:baseline; justify-content:space-between;
+  padding:14px 2px 10px; margin:0; border-top:1px solid #111111; border-bottom:1px solid #111111;
+  font-family:var(--rx-mono); font-size:9px; letter-spacing:.12em; color:#111111; text-transform:uppercase;
+}
+
+/* 타이틀 블록 (큰 타이틀 좌 · 카피/버튼 우) */
+html.rx-museum .hero-copy{
+  grid-column:1; grid-row:2; position:relative; left:auto; top:auto; transform:none;
+  width:auto; max-width:none; padding:30px 2px 24px; margin:0; text-align:left;
+  display:grid; grid-template-columns:minmax(0,1.32fr) minmax(0,.68fr); gap:0 56px;
+  align-items:end; color:#111111; align-self:auto;
+}
+html.rx-museum .hero-copy .k{
+  grid-column:1/-1; grid-row:1; font-family:var(--rx-mono); font-size:10px; font-weight:500;
+  letter-spacing:.2em; text-transform:uppercase; color:#111111; margin-bottom:14px;
+}
+html.rx-museum .hero-copy .k::before{content:"[ "; color:#9A9A9A}
+html.rx-museum .hero-copy .k::after{content:" ]"; color:#9A9A9A}
+html.rx-museum .hero-copy h1{
+  grid-column:1; grid-row:2/5; align-self:start; margin:0;
+  font-family:var(--rx-grot); font-size:clamp(52px,6.6vw,108px); font-weight:700;
+  line-height:.88; letter-spacing:-.045em; text-transform:uppercase; color:#111111;
+  text-wrap:balance;
+}
+html.rx-museum .hero-copy p{
+  grid-column:2; grid-row:2; font-family:var(--rx-sans); font-size:12.5px; font-weight:300;
+  line-height:1.95; letter-spacing:0; color:#4A4A4A; margin:0 0 20px; max-width:420px;
+}
+html.rx-museum .hero-btns{
+  grid-column:2; grid-row:3; justify-content:flex-start; gap:0; display:flex; align-items:stretch; margin:0 0 22px;
+}
+html.rx-museum .hero-cta{
+  border:1px solid #111111; background:#111111; color:#fff; border-radius:0;
+  padding:15px 24px; padding-left:calc(24px + .18em); font-family:var(--rx-grot);
+  font-size:10px; font-weight:600; letter-spacing:.18em; text-transform:uppercase;
+}
+html.rx-museum .hero-cta:hover{background:#fff; color:#111111}
+html.rx-museum .hero-cta svg{width:13px; height:13px}
+html.rx-museum .hero-kakao{
+  border:1px solid #111111; background:#fff; color:#111111; border-radius:0;
+  margin:0 0 0 -1px; padding:15px 22px; font-family:var(--rx-grot);
+  font-size:10px; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
+}
+html.rx-museum .hero-kakao:hover{background:#111111; color:#fff}
+html.rx-museum .hero-kakao svg{display:none}
+html.rx-museum .hm-meta{
+  grid-column:2; grid-row:4; display:block; margin:0; padding-top:12px; border-top:1px solid #111111;
+  font-family:var(--rx-mono); font-size:9px; letter-spacing:.08em; color:#111111; line-height:2;
+  text-transform:uppercase;
+}
+
+/* 콘택트 시트 프레임 (01 원본 히어로 + 02·03·04 실상품 표본) */
+html.rx-museum .rx-sheet{
+  grid-column:1; grid-row:3; counter-reset:rxcell;
+  display:grid; grid-template-columns:repeat(var(--rx-cols,4),minmax(0,1fr));
+  border-top:1px solid #111111; border-left:1px solid #111111; background:#fff;
+}
+html.rx-museum .rx-sheet > figure{
+  counter-increment:rxcell; position:relative; margin:0; padding:10px 10px 12px;
+  border-right:1px solid #111111; border-bottom:1px solid #111111; min-width:0;
+  display:flex; flex-direction:column;
+}
+html.rx-museum .rx-sheet > figure::before{
+  content:counter(rxcell,decimal-leading-zero); position:absolute; left:10px; top:10px; z-index:2;
+  background:#111111; color:#fff; font-family:var(--rx-mono); font-size:9px; font-weight:500;
+  letter-spacing:.04em; padding:3px 6px; line-height:1.2;
+}
+html.rx-museum .rx-sheet .hm-frame{margin:0; padding:10px 10px 12px; background:#fff; position:relative}
+html.rx-museum .rx-sheet .hm-frame img,
+html.rx-museum .rx-sheet figure img{
+  width:100%; height:auto; max-height:none; aspect-ratio:4/5; object-fit:cover; display:block;
+  filter:grayscale(.06) contrast(1.02);
+}
+html.rx-museum .rx-sheet figcaption{
+  display:block; margin-top:9px; font-family:var(--rx-mono); font-size:8.5px; font-weight:400;
+  letter-spacing:.04em; line-height:1.55; color:#111111; text-transform:uppercase;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+html.rx-museum .rx-sheet .hm-cap{margin-top:9px}
+
+/* ---------------- 공지 ---------------- */
+html.rx-museum .notice{
+  background:#fff; border:1px solid #111111; border-left:0; border-right:0;
+  border-radius:0; margin:22px 14px 0; padding:12px 2px;
+}
+html.rx-museum .notice .ni{border:1px solid #111111; background:#fff; color:#111111; border-radius:0}
+html.rx-museum .notice .nt{font-family:var(--rx-grot); font-weight:600; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; color:#111111}
+html.rx-museum .notice .nd{font-family:var(--rx-sans); font-size:10px; color:#6A6A6A; letter-spacing:0}
+html.rx-museum .notice .na{background:#111111; color:#fff; border-radius:0; font-family:var(--rx-mono); font-size:8px; letter-spacing:.12em; padding:9px 12px}
+
+/* ---------------- 검색 ---------------- */
+html.rx-museum .isearch{padding:22px 14px 2px}
+html.rx-museum .is-form{border:1px solid #111111; background:#fff; height:52px; border-radius:0}
+html.rx-museum .is-form .is-ic{color:#111111; width:44px}
+html.rx-museum .is-form input{font-family:var(--rx-mono); font-size:11.5px; letter-spacing:.02em; color:#111111}
+html.rx-museum .is-form input::placeholder{font-family:var(--rx-mono); font-size:11px; letter-spacing:.02em; color:#9A9A9A}
+html.rx-museum .is-btn{background:#111111; color:#fff; border-radius:0; font-family:var(--rx-grot); font-size:9.5px; font-weight:600; letter-spacing:.2em; height:50px; padding:0 26px; margin:0}
+html.rx-museum .is-btn:hover{background:#333}
+html.rx-museum .is-keys .lbl{font-family:var(--rx-mono); font-size:8.5px; letter-spacing:.16em; color:#111111}
+html.rx-museum .is-keys button{font-family:var(--rx-mono); font-size:10px; letter-spacing:.04em; color:#666; text-transform:uppercase}
+html.rx-museum .is-keys button:hover{color:#111111; border-bottom-color:#111111}
+
+/* ---------------- 오늘의 신상 (번호 탭) ---------------- */
+html.rx-museum .today{padding:30px 14px 8px; max-width:1440px}
+html.rx-museum .today-head{
+  display:flex; flex-wrap:wrap; align-items:stretch; gap:0; padding:0;
+  border-bottom:1px solid #111111;
+}
+html.rx-museum .today-head .today-tabs{counter-reset:rxtab; gap:0; align-items:stretch}
+html.rx-museum .today-head .ttab{
+  counter-increment:rxtab; display:inline-flex; align-items:baseline; gap:9px;
+  padding:0 20px 12px; margin:0; border:0; border-bottom:0; background:none;
+  font-family:var(--rx-grot); font-size:15px; font-weight:600; letter-spacing:.04em;
+  text-transform:uppercase; color:#A0A0A0; line-height:1.2; white-space:nowrap;
+}
+html.rx-museum .today-head .ttab::before{content:counter(rxtab,decimal-leading-zero); font-family:var(--rx-mono); font-size:10px; font-weight:500; letter-spacing:0; color:#A0A0A0}
+html.rx-museum .today-head .ttab.on{color:#111111}
+html.rx-museum .today-head .ttab.on::before{color:var(--rx-verm)}
+html.rx-museum .today-head .ttab.on::after{content:""; display:block; position:absolute}
+html.rx-museum .today-head .ttab{position:relative}
+html.rx-museum .today-head .ttab.on{box-shadow:inset 0 -4px 0 #111111}
+html.rx-museum .today-head .ttab-sep{display:none}
+html.rx-museum .today-head .more{
+  margin-left:auto; font-family:var(--rx-mono); font-size:9px; letter-spacing:.08em;
+  color:#111111; text-transform:uppercase; padding-bottom:12px;
+}
+html.rx-museum .today-brands{padding:12px 0 2px; gap:6px}
+html.rx-museum .today-brands .tb-lbl{font-family:var(--rx-mono); font-size:9px; letter-spacing:.12em; color:#111111; text-transform:uppercase}
+html.rx-museum .today-brands .tchip{border:1px solid #111111; border-radius:0; background:#fff; color:#111111; font-family:var(--rx-mono); font-size:9.5px; height:30px; padding:0 10px}
+html.rx-museum .today-brands .tchip.on{background:#111111; color:#fff; border-color:#111111}
+html.rx-museum .today-brand-all{padding:8px 0 0}
+html.rx-museum .today-brand-all button{border:1px solid #111111; border-radius:0; font-family:var(--rx-grot); font-size:9.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; height:32px; padding:0 12px; color:#111111}
+html.rx-museum .today-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; padding:0; margin-top:16px;
+  border-top:1px solid #111111; border-left:1px solid #111111;
+}
+html.rx-museum .today-grid .card{
+  border:0; border-right:1px solid #111111; border-bottom:1px solid #111111;
+  border-radius:0; padding:10px 10px 12px; background:#fff; margin:0;
+}
+html.rx-museum .today-more{padding:22px 0 6px; text-align:left}
+html.rx-museum .today-more a{
+  font-family:var(--rx-grot); font-size:10px; font-weight:600; letter-spacing:.16em;
+  text-transform:uppercase; color:#111111; border-bottom:2px solid #111111; padding-bottom:5px;
+}
+
+/* ---------------- 카드: 직각 1px 헤어라인 프레임 + 메타데이터 라인 ---------------- */
+html.rx-museum .card{border-radius:0; background:#fff; padding:0}
+html.rx-museum .card .thumb, html.rx-museum .today-grid .card .thumb{
+  border-radius:0; background:#F4F4F2; overflow:hidden;
+}
+html.rx-museum .card .thumb img{border-radius:0}
+html.rx-museum .grid .card{
+  counter-increment:rxcard; border:0; border-right:1px solid #111111; border-bottom:1px solid #111111;
+  border-radius:0; padding:10px 10px 13px; background:#fff; margin:0;
+}
+html.rx-museum .grid{counter-reset:rxcard}
+html.rx-museum .card .brand-badge{
+  background:#111111; color:#fff; border:0; border-radius:0; left:0; bottom:0;
+  padding:5px 8px; font-family:var(--rx-mono); font-size:7.5px; font-weight:500; letter-spacing:.08em;
+}
+html.rx-museum .card .new-badge{
+  background:#fff; color:#111111; border:1px solid #111111; border-radius:0;
+  font-family:var(--rx-mono); font-size:7px; letter-spacing:.1em; padding:4px 5px;
+}
+html.rx-museum .card .new-badge::before{content:""; display:inline-block; width:4px; height:4px; border-radius:50%; background:var(--rx-verm); margin-right:4px; vertical-align:middle}
+html.rx-museum .card .rank-badge{
+  background:#111111; color:#fff; border-radius:0; font-family:var(--rx-mono);
+  font-size:10.5px; font-weight:500; min-width:24px; height:21px;
+}
+html.rx-museum .card .thumb-count{
+  background:#111111; border-radius:0; font-family:var(--rx-mono); font-size:8.5px; padding:4px 7px;
+}
+html.rx-museum .card .heart{color:#111111}
+html.rx-museum .card .heart::before{border-radius:0; background:#fff; border:1px solid #111111}
+html.rx-museum .card .heart.on{color:var(--rx-verm)}
+html.rx-museum .card .p-name{
+  font-family:var(--rx-sans); font-size:11.5px; font-weight:400; color:#111111;
+  letter-spacing:0; margin:11px 0 7px; line-height:1.55;
+}
+html.rx-museum .card .p-meta{
+  font-family:var(--rx-mono); font-size:8.5px; letter-spacing:.04em; color:#111111;
+  margin:0; padding-top:7px; border-top:1px solid #111111; text-transform:uppercase;
+  gap:5px; min-height:24px; align-items:baseline;
+}
+html.rx-museum .grid .card .p-meta::before{
+  content:"[" counter(rxcard,decimal-leading-zero) "]"; font-family:var(--rx-mono); color:#9A9A9A;
+  margin-right:2px;
+}
+html.rx-museum .card .p-meta .p-no{color:#111111; letter-spacing:.04em}
+html.rx-museum .card .p-meta .dot{background:#111111; width:3px; height:1px; border-radius:0}
+html.rx-museum .card .p-meta .ask{color:#111111; letter-spacing:.04em; font-size:8.5px}
+
+/* ---------------- 카탈로그 (전시 인덱스) ---------------- */
+html.rx-museum .catalog{margin-top:46px}
+html.rx-museum .cat-head{background:transparent; border-top:1px solid #111111; border-bottom:0; padding:16px 0 0}
+html.rx-museum .cat-title{padding:0 14px 12px}
+html.rx-museum .cat-title h2{
+  font-family:var(--rx-grot); font-size:22px; font-weight:700; letter-spacing:.01em;
+  text-transform:uppercase; color:#111111;
+}
+html.rx-museum .cat-title h2::before{
+  content:"INDEX / "; font-family:var(--rx-mono); font-size:10px; font-weight:400;
+  letter-spacing:.1em; color:#9A9A9A; margin-right:6px; vertical-align:middle;
+}
+html.rx-museum .cat-title .c{font-family:var(--rx-mono); font-size:9px; letter-spacing:.08em; color:#8E8E8E; text-transform:uppercase}
+html.rx-museum .tabs{gap:22px; padding:0 14px}
+html.rx-museum .tab{
+  font-family:var(--rx-grot); font-size:11.5px; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color:#9A9A9A; min-height:44px; border-bottom:2px solid transparent;
+}
+html.rx-museum .tab.active{color:#111111; border-bottom-color:#111111; font-weight:700}
+html.rx-museum .brands{gap:6px; padding:12px 14px 14px; border-bottom:1px solid #111111}
+html.rx-museum .chip{
+  border:1px solid #111111; border-radius:0; background:#fff; color:#111111;
+  font-family:var(--rx-mono); font-size:9px; letter-spacing:.02em; padding:0 10px; min-height:34px;
+}
+html.rx-museum .chip .n{color:#9A9A9A; font-size:8.5px}
+html.rx-museum .chip.active{background:#111111; color:#fff; border-color:#111111; font-weight:500}
+html.rx-museum .chip.active::before{content:""; display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--rx-verm); margin-right:6px; vertical-align:1px}
+html.rx-museum .chip.active .n{color:#fff; opacity:.7}
+html.rx-museum .chip.week-chip, html.rx-museum .chip.season-chip{background:#F4F4F2; border-color:#111111; color:#111111}
+html.rx-museum .chip.week-chip.active, html.rx-museum .chip.season-chip.active{background:#111111; color:#fff}
+html.rx-museum .grid{
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0;
+  padding:0; margin:0 14px 34px; border-top:1px solid #111111; border-left:1px solid #111111;
+}
+html.rx-museum .result-line{padding:16px 14px 0; font-family:var(--rx-mono); font-size:9px; letter-spacing:.08em; color:#8E8E8E; text-transform:uppercase}
+html.rx-museum .result-line b{color:#111111; font-weight:500}
+html.rx-museum .sortb{font-family:var(--rx-mono); font-size:9px; letter-spacing:.06em; color:#9A9A9A; text-transform:uppercase}
+html.rx-museum .sortb.on{color:#111111; border-bottom-color:#111111}
+html.rx-museum .rl-copy{border:1px solid #111111; border-radius:0; background:#fff; color:#111111; font-family:var(--rx-mono); font-size:8.5px; letter-spacing:.02em}
+html.rx-museum .search-note{background:#F4F4F2; border:1px solid #111111; border-radius:0; color:#111111; margin:12px 14px 0; font-family:var(--rx-sans)}
+html.rx-museum .more-btn{border:1px solid #111111; border-radius:0; background:#fff; color:#111111; font-family:var(--rx-grot); font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase}
+html.rx-museum .grid > .search-more, html.rx-museum .grid > .srows, html.rx-museum .grid > .sphotos, html.rx-museum .grid > .empty{border-right:1px solid #111111; border-bottom:1px solid #111111}
+
+/* ---------------- 푸터 (박물관 도록) ---------------- */
+html.rx-museum footer{background:#F4F4F1; border-top:1px solid #111111; color:#111111; margin-top:56px; padding:40px 16px 36px}
+html.rx-museum footer .wrap{max-width:1440px; margin:0 auto}
+html.rx-museum footer .wrap::before{
+  content:"CATALOGUE — 2026 EDITION / SELECTED ARCHIVE"; display:block;
+  font-family:var(--rx-mono); font-size:9px; letter-spacing:.14em; color:#8E8E8E;
+  padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid #111111;
+}
+html.rx-museum footer .fmark{
+  font-family:var(--rx-grot); font-size:42px; font-weight:700; letter-spacing:-.03em;
+  text-transform:uppercase; color:#111111; text-align:left; line-height:.95; padding:0;
+}
+html.rx-museum footer .fsub{font-family:var(--rx-mono); font-size:9px; letter-spacing:.14em; color:#111111; text-align:left; margin:10px 0 30px; text-transform:uppercase}
+html.rx-museum footer .cols{counter-reset:rxfoot; gap:26px; padding-top:20px; border-top:1px solid #111111}
+html.rx-museum footer .cols > div{counter-increment:rxfoot}
+html.rx-museum footer h4{
+  font-family:var(--rx-grot); font-size:10.5px; font-weight:600; letter-spacing:.06em;
+  text-transform:uppercase; color:#111111; border-bottom:0; padding-bottom:0; margin:0 0 10px;
+}
+html.rx-museum footer .cols > div h4::before{
+  content:"0" counter(rxfoot) " / "; font-family:var(--rx-mono); font-weight:400; color:#9A9A9A; letter-spacing:.04em;
+}
+html.rx-museum footer p{font-family:var(--rx-sans); color:#4A4A4A; font-size:10.5px; line-height:1.95}
+html.rx-museum footer .f-kakao{border-radius:0; background:#111111; color:#fff; font-family:var(--rx-grot); font-weight:600; letter-spacing:.08em}
+html.rx-museum footer .f-kakao svg{color:#fff}
+html.rx-museum footer .copy{border-top:1px solid #111111; color:#8E8E8E; font-family:var(--rx-mono); font-size:8.5px; text-align:left; margin-top:30px}
+html.rx-museum footer .copy a.f-browse{color:#111111; border-bottom-color:#111111}
+
+/* ---------------- 기타: 플로팅·서랍·검색창·상세 ---------------- */
+html.rx-museum .fab{border-radius:0; background:#111111; color:#fff; font-family:var(--rx-grot); letter-spacing:.08em; font-weight:600}
+html.rx-museum .fab svg{color:#fff}
+html.rx-museum .toTop{border-radius:0; background:#fff; border:1px solid #111111; color:#111111}
+html.rx-museum .drawer{border-right:1px solid #111111}
+html.rx-museum .drawer-head{border-bottom:1px solid #111111; padding:16px 18px 12px}
+html.rx-museum .drawer-head .t{font-family:var(--rx-grot); font-weight:700; letter-spacing:-.02em; font-size:15px}
+html.rx-museum .drawer button.dl-acc{font-family:var(--rx-grot); font-weight:600}
+html.rx-museum .sp input{font-family:var(--rx-mono); border-bottom:1px solid #111111}
+html.rx-museum .sp-close{border-radius:0; background:#F4F4F2}
+html.rx-museum .sp-sug button.sg{border-radius:0; border:1px solid #111111; background:#fff; color:#111111; font-family:var(--rx-mono); font-size:11px}
+html.rx-museum .detail{background:#F4F4F1}
+html.rx-museum .d-hdr{border-bottom:1px solid #111111; background:rgba(244,244,241,.97)}
+html.rx-museum .d-hdr .logo{font-family:var(--rx-grot); font-weight:700; letter-spacing:-.02em; font-size:15px}
+html.rx-museum .d-brand{font-family:var(--rx-mono); font-size:8.5px; letter-spacing:.14em; color:#111111}
+html.rx-museum .d-name{font-family:var(--rx-grot); font-weight:600; letter-spacing:-.01em; color:#111111}
+html.rx-museum .d-sub{font-family:var(--rx-mono); font-size:9px; letter-spacing:.06em}
+html.rx-museum .d-note{background:#F4F4F2; border:1px solid #111111; border-radius:0; color:#111111}
+html.rx-museum .d-guide{border:1px solid #111111; border-radius:0}
+html.rx-museum .d-guide .gl{font-family:var(--rx-mono); letter-spacing:.14em; color:#111111}
+html.rx-museum .d-specs, html.rx-museum .d-spec{border-color:#111111}
+html.rx-museum .d-spec dt{font-family:var(--rx-mono); letter-spacing:.08em; color:#8E8E8E}
+html.rx-museum .d-cta{background:rgba(255,255,255,.97); border-top:1px solid #111111}
+html.rx-museum .d-cta .btn-save, html.rx-museum .d-savebtn{border-radius:0; border:1px solid #111111; background:#fff; color:#111111}
+html.rx-museum .btn-kakao{border-radius:0; background:#111111; color:#fff; font-family:var(--rx-grot); font-weight:600}
+html.rx-museum .btn-kakao svg{color:#fff}
+html.rx-museum .wishbar{background:#fff; border-bottom:1px solid #111111}
+html.rx-museum .wishbar-btn{border-radius:0}
+html.rx-museum .rel-card .ph, html.rx-museum .rec-card .ph{border-radius:0; border:1px solid #111111; background:#F4F4F2}
+html.rx-museum .recent{border-bottom-color:#111111}
+html.rx-museum .recent-head h3{font-family:var(--rx-mono); letter-spacing:.12em; font-weight:500}
+html.rx-museum .ql, html.rx-museum .toast{border-radius:0}
+html.rx-museum .qr-card{border-radius:0; border:1px solid #111111}
+html.rx-museum .kg-box{border-radius:0}
+
+/* 상세 보기 전환 버튼 — 직각 흑백 */
+html.rx-museum .dvs-b{border-radius:0; border:1px solid #111111; background:#FFFFFF; color:#111111; font-family:var(--rx-grot); font-weight:600; letter-spacing:.04em}
+html.rx-museum .dvs-b b{color:#8E8E8E; border-left-color:#E4E4E4}
+html.rx-museum .dvs-b.on{background:#111111; border-color:#111111; color:#FFFFFF}
+html.rx-museum .dvs-b.on b{color:#FFFFFF; border-left-color:rgba(255,255,255,.3)}
+
+/* ---------------- 모바일 ---------------- */
+@media(max-width:899px){
+  html.rx-museum{--hdr:56px; --tn:28px}
+  html.rx-museum .topnote{padding:0 12px; font-size:8px; letter-spacing:.08em}
+  html.rx-museum .hdr{padding:0 6px}
+  html.rx-museum .hdr .logo{font-size:19px; padding-left:2px}
+  html.rx-museum .hdr .logo::after{display:none}
+  html.rx-museum .catmenu a{padding:10px 14px 10px 12px; font-size:10px; gap:6px}
+  html.rx-museum .catmenu a::before{font-size:8.5px}
+
+  html.rx-museum .hero-inner{padding:0 14px 4px; display:block}
+  html.rx-museum .hm-fig{padding:11px 0 8px; font-size:8px}
+  html.rx-museum .hero-copy{display:block; padding:18px 0 18px}
+  html.rx-museum .hero-copy .k{font-size:8.5px; margin-bottom:11px}
+  html.rx-museum .hero-copy h1{font-size:clamp(40px,12.2vw,54px); line-height:.9; letter-spacing:-.04em; margin:0 0 16px}
+  html.rx-museum .hero-copy p{font-size:11.5px; line-height:1.85; margin:0 0 16px; color:#4A4A4A}
+  html.rx-museum .hero-btns{margin:0}
+  html.rx-museum .hero-cta{padding:14px 18px; font-size:9.5px}
+  html.rx-museum .hero-kakao{padding:14px 16px; font-size:9.5px}
+  html.rx-museum .hm-meta{display:none}
+  html.rx-museum .rx-sheet{grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:16px}
+  html.rx-museum .rx-sheet > figure{padding:8px 8px 10px}
+  html.rx-museum .rx-sheet .hm-frame{padding:8px 8px 10px}
+  html.rx-museum .rx-sheet .hm-frame img{max-height:none; height:auto; aspect-ratio:4/5}
+  html.rx-museum .rx-sheet > figure::before{left:8px; top:8px; font-size:8px; padding:2px 5px}
+  html.rx-museum .rx-sheet figcaption{font-size:8px; margin-top:7px}
+  html.rx-museum .rx-sheet .hm-cap{margin-top:7px}
+
+  html.rx-museum .notice{margin:18px 14px 0; padding:11px 0}
+  html.rx-museum .isearch{padding:18px 14px 2px}
+  html.rx-museum .today{padding:26px 14px 8px}
+  html.rx-museum .today-head .ttab{font-size:13px; padding:0 0 10px; gap:6px}
+  html.rx-museum .today-head .ttab ~ .ttab{margin-left:18px}
+  html.rx-museum .today-head .more{font-size:8px; padding-bottom:10px}
+  html.rx-museum .today-grid{margin-top:14px}
+  html.rx-museum .today-grid .card{padding:8px 8px 10px}
+  html.rx-museum .catalog{margin-top:36px}
+  html.rx-museum .cat-title h2{font-size:18px}
+  html.rx-museum .tabs{gap:16px}
+  html.rx-museum .tab{font-size:10.5px}
+  html.rx-museum .card .p-name{font-size:11px}
+  html.rx-museum .card .p-meta{font-size:8px}
+  html.rx-museum footer{padding:34px 16px 28px}
+  html.rx-museum footer .fmark{font-size:32px}
+  html.rx-museum footer .cols{grid-template-columns:1fr; gap:20px}
+  html.rx-museum .mbar{background:#fff; border-top:1px solid #111111}
+  html.rx-museum .mbar .mb{font-family:var(--rx-mono); font-size:9px; letter-spacing:.02em}
+  html.rx-museum .mbar .mb-k{background:#111111; color:#fff; font-family:var(--rx-grot); font-weight:600}
+  html.rx-museum .mbar .mb-k svg{fill:#fff}
+}
+
+/* ---------------- 태블릿 · PC ---------------- */
+@media(min-width:620px){
+  html.rx-museum .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.rx-museum .today-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:900px){
+  html.rx-museum .notice{max-width:1440px; margin:24px auto 0; padding:13px 48px; border-left:0; border-right:0}
+  html.rx-museum .isearch{max-width:1440px; padding:24px 48px 2px}
+  html.rx-museum .today{padding:36px 48px 8px}
+  html.rx-museum .today-grid{grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:0}
+  html.rx-museum .today-brands{padding:14px 0 2px}
+  html.rx-museum .today-brand-all{padding:10px 0 4px}
+  html.rx-museum .catalog{max-width:1440px; margin:54px auto 0}
+  html.rx-museum .cat-title, html.rx-museum .tabs, html.rx-museum .brands{padding-left:48px; padding-right:48px}
+  html.rx-museum .grid{grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 48px 46px}
+  html.rx-museum .result-line{padding:18px 48px 0}
+  html.rx-museum .search-note{margin:14px 48px 0}
+  html.rx-museum .card .p-name{font-size:12px}
+  html.rx-museum .card .p-meta{font-size:8.5px}
+  html.rx-museum footer{padding:48px 48px 40px}
+  html.rx-museum footer .cols{grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px}
+}
+
+</style>
 </head>
 <body>
 
@@ -14426,6 +14891,74 @@ window.vividPushState = function(st, url){
   })();
 
 })();
+</script>
+<script id="rx-enhance">
+/* MUSEUM S — 콘택트 시트 히어로: 원본 히어로(figure.hm-frame)를 1칸으로 두고
+   실제 상품 겉표지 3장(의류·가방·시계)을 아카이브 표본으로 나란히 붙인다.
+   DOM·ID·JS 기능은 그대로 두고, 표본 칸만 덧붙인다. 실패하면 원래 히어로 모양 그대로 남는다. */
+(function(){
+  function ready(fn){ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  function imgUrl(u){
+    var base = String(u || '').split('#')[0].split('?')[0];
+    if(!base) return '';
+    if(/^(data|blob):/i.test(base)) return base;
+    return base + '?imageView2/2/w/640/format/webp/q/78';
+  }
+  ready(function(){
+    try{
+      var heroInner = document.querySelector('.hero-inner');
+      var frame = heroInner && heroInner.querySelector('.hm-frame');
+      var copy = heroInner && heroInner.querySelector('.hero-copy');
+      if(!heroInner || !frame || !copy) return;
+      var base = 'data/l/n/';
+      var specs = [
+        {file: 'all-20.json',  cond: function(it){ return it.c === '의류'; }},
+        {file: 'all-60.json',  cond: function(it){ return it.c === '가방' && /chanel|hermes/i.test(String(it.x || '')); }},
+        {file: 'all-100.json', cond: function(it){ return it.c === '시계' || it.c === '모자'; }}
+      ];
+      Promise.all(specs.map(function(sp){
+        return fetch(base + sp.file + '?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : []; })
+          .then(function(list){
+            if(!Array.isArray(list)) return null;
+            for(var i = 0; i < list.length; i++){
+              var it = list[i];
+              if(it && it.cv && it.d && sp.cond(it)) return it;
+            }
+            /* 조건에 맞는 게 없으면 첫 사진 있는 상품 하나 */
+            for(var j = 0; j < list.length; j++){ if(list[j] && list[j].cv && list[j].d) return list[j]; }
+            return null;
+          }).catch(function(){ return null; });
+      })).then(function(items){
+        items = (items || []).filter(Boolean);
+        if(!items.length) return;
+        var sheet = document.createElement('div');
+        sheet.className = 'rx-sheet';
+        sheet.setAttribute('aria-label', '이번 주 표본 — 선택 상품 아카이브');
+        sheet.style.setProperty('--rx-cols', String(1 + items.length));
+        var parent = frame.parentNode;
+        parent.removeChild(frame);
+        sheet.appendChild(frame);
+        items.forEach(function(it){
+          var fig = document.createElement('figure');
+          fig.className = 'rx-cell';
+          var img = document.createElement('img');
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.alt = String(it.n || '') + (it.d ? ' No.' + it.d : '');
+          img.src = imgUrl(it.cv);
+          img.onerror = function(){ this.style.opacity = '.2'; };
+          var cap = document.createElement('figcaption');
+          cap.textContent = (it.d ? 'No.' + it.d + ' — ' : '') + String(it.n || '');
+          fig.appendChild(img);
+          fig.appendChild(cap);
+          sheet.appendChild(fig);
+        });
+        copy.parentNode.insertBefore(sheet, copy.nextSibling);
+      });
+    }catch(e){}
+  });
+})();
+
 </script>
 </body>
 </html>
