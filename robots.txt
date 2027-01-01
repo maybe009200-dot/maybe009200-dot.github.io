@@ -2,4 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://maybe009200-dot.github.io/sitemap.xml
-Sitemap: https://maybe009200-dot.github.io/sitemap-belluce.xml
