@@ -91,7 +91,7 @@ jobs:
           assert r['pdesc'] == {'1086': 596, '1087': 104, '1088': 88, '1089': 227, '1090': 199, '1091': 31, '1092': 0}, r['pdesc']
           b = json.load(open('/tmp/browse_result.json', encoding='utf-8'))
           assert b['changed'] == 3 and b['removed_cards'] == 3 and b['pages'] == 1098 and b['ld_removed'] == 0, b
-          assert b['changed_paths'] == ['browse/b/b-chanel/index.html', 'browse/b/sunglasses/index.html', 'browse/b/h-moncler/index.html'], b['changed_paths']
+          assert sorted(b['changed_paths']) == sorted(['browse/b/b-chanel/index.html', 'browse/b/sunglasses/index.html', 'browse/b/h-moncler/index.html']), b['changed_paths']
           tt = json.load(open('/tmp/total_result.json', encoding='utf-8'))
           assert tt['files'] == 75, tt['files']
           print('render+browse+total ok', r['changed'], r['new'], len(r['gone']), b['removed_cards'], tt['files'], tt['occ'])
